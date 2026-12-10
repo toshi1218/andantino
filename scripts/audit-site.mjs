@@ -1,5 +1,5 @@
 import { readFile, access, readdir } from "node:fs/promises";
-import { pages, siteUrl } from "./site-pages.mjs";
+import { pages, siteUrl, isEmptyListing, emptyListingRobots } from "./site-pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const errors = [];
@@ -161,7 +161,8 @@ for (const page of pages) {
   if (meta(html, "name", "twitter:description") !== meta(html, "property", "og:description")) fail(page.file, "twitter:description must match og:description");
   if (meta(html, "name", "twitter:image") !== socialImage) fail(page.file, "twitter:image must use the shared image");
   if (meta(html, "name", "twitter:image:alt") !== socialImageAlt) fail(page.file, "missing or incorrect twitter:image:alt");
-  if (meta(html, "name", "robots") !== expectedRobots) fail(page.file, `robots meta must match the ${isStaging ? "staging" : "live"} mode: ${expectedRobots}`);
+  const pageRobots = !isStaging && isEmptyListing(html) ? emptyListingRobots : expectedRobots;
+  if (meta(html, "name", "robots") !== pageRobots) fail(page.file, `robots meta must match the ${isStaging ? "staging" : "live"} mode: ${pageRobots}`);
 
   if (!/<main\b[^>]*>[\s\S]*?<\/main>/i.test(html)) fail(page.file, "missing non-empty main landmark");
   if (!/<main\b[^>]*\bid=["']main["']/i.test(html)) fail(page.file, "main landmark must expose id=main");
@@ -391,7 +392,12 @@ for (const asset of ["favicon.ico", "favicon.svg", "assets/apple-touch-icon.png"
 
 const sitemap = await readFile(new URL("sitemap.xml", root), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-const expectedUrls = pages.map((page) => `${siteUrl}${page.path}`);
+const expectedUrls = [];
+for (const page of pages) {
+  const html = await readFile(new URL(page.file, root), "utf8");
+  if (!isStaging && isEmptyListing(html)) continue;
+  expectedUrls.push(`${siteUrl}${page.path}`);
+}
 if (JSON.stringify(sitemapUrls) !== JSON.stringify(expectedUrls)) fail("sitemap.xml", "URL list does not match the page manifest");
 for (const url of sitemapUrls) {
   if (url.endsWith(".html")) fail("sitemap.xml", `public URL must be extensionless: ${url}`);

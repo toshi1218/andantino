@@ -1,6 +1,19 @@
 export const siteUrl = "https://andantino-shoes.jp";
 export const lastmod = "2026-08-18";
 
+// 本公開中（live）のrobots。staging中は set-indexing.mjs が全ページを noindex にする。
+export const liveRobots = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
+export const stagingRobotsHeader = "noindex, nofollow, nosnippet";
+
+// 記事カテゴリ一覧・お知らせのように、中身が0件のときだけ「空です」と表示するページ。
+// 中身のない一覧ページは検索エンジンから「内容の薄いページ」と見なされやすいため、
+// 0件の間だけ noindex にし、sitemap からも外す。記事やお知らせが1件でも入れば
+// npm run build で自動的に index に戻る（scripts/sync-empty-listings.mjs）。
+// follow は残すので、ページ内のリンク（ナビ・他ページ）の評価は引き続き伝わる。
+export const emptyListingRobots = "noindex,follow";
+export const isEmptyListing = (html) => /class=["'](?:article|news)-empty["']/.test(html);
+export const isStagingHeaders = (headers) => headers.includes(`X-Robots-Tag: ${stagingRobotsHeader}`);
+
 const page = (file, priority) => ({
   file,
   path: file === "index.html" ? "/" : `/${file.replace(/\.html$/, "")}`,

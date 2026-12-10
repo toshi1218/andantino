@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { pages, siteUrl } from "./site-pages.mjs";
+import { pages, siteUrl, isEmptyListing } from "./site-pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const key = "fa47dccff6b545402cac78f9caf27469";
@@ -14,8 +14,14 @@ const payload = {
   host,
   key,
   keyLocation: `${siteUrl}/${key}.txt`,
-  urlList: pages.map((page) => `${siteUrl}${page.path}`)
+  urlList: []
 };
+// 中身が0件で noindex にしている一覧ページは通知しない。
+for (const page of pages) {
+  const html = await readFile(new URL(page.file, root), "utf8");
+  if (isEmptyListing(html)) continue;
+  payload.urlList.push(`${siteUrl}${page.path}`);
+}
 
 const response = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST",
