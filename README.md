@@ -87,6 +87,10 @@ npm run build
 
 frontmatter に `draft: true` を書くと生成対象から外れます。公開済みの記事に後から `draft: true` を足して `npm run build` すると、生成済みのHTML・一覧・sitemapから自動的に取り除かれます。
 
+### 記事が0件のカテゴリ一覧・お知らせ
+
+記事が1本もないカテゴリ一覧ページと、お知らせが0件の `news.html` は、0件の間だけ `noindex,follow` になり、`sitemap.xml` とIndexNowの通知から外れます（`scripts/sync-empty-listings.mjs`）。記事やお知らせが1件でも入れば、`npm run build` で自動的に通常の `index` に戻ります。手で robots を書き換える必要はありません。
+
 ### 安全網
 
 - `npm run build` には `scripts/audit-site.mjs` のサイト監査（78項目）が含まれ、見出し階層の誤り・メタ情報の重複・リンク切れ・sitemapの不整合があると失敗します。
