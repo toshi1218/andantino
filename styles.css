@@ -2120,7 +2120,19 @@ body.menu-open .back-to-top {
   font-weight: 700;
 }
 
+.inquiry-form__notice {
+  max-width: 560px;
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--charcoal);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .inquiry-form input[type="text"],
+.inquiry-form select,
 .inquiry-form textarea {
   width: 100%;
   padding: 12px 14px;
@@ -2133,6 +2145,7 @@ body.menu-open .back-to-top {
 }
 
 .inquiry-form input[type="text"]:focus-visible,
+.inquiry-form select:focus-visible,
 .inquiry-form textarea:focus-visible {
   outline: 3px solid var(--blue-strong);
   outline-offset: 2px;

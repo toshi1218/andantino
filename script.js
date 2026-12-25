@@ -316,6 +316,9 @@ if (inquiryForm) {
   inquiryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(inquiryForm);
+    // 営業は件名を分け、問い合わせ数の計測にも含めない（Gmail側は件名の【営業】で振り分け）
+    const isSales = formData.get("inquiry_type") === "営業・ご提案";
+    if (isSales) formData.set("subject", "【営業】ANDANTINO問い合わせフォームより");
     if (!formData.get("h-captcha-response")) {
       if (statusEl) statusEl.textContent = "送信するには、hCaptchaの確認を完了してください。表示されない場合は、公式LINEまたはお電話でご連絡ください。";
       return;
@@ -330,7 +333,9 @@ if (inquiryForm) {
       });
       const result = await response.json();
       if (response.ok && result.success) {
-        document.dispatchEvent(new CustomEvent("andantino:analytics", { detail: { eventType: "reservation_click", meta: { channel: "form" } } }));
+        if (!isSales) document.dispatchEvent(new CustomEvent("andantino:analytics", { detail: { eventType: "reservation_click", meta: { channel: "form" } } }));
+        const successText = document.querySelector("#inquiry-form-success-text");
+        if (isSales && successText) successText.textContent = "送信を受け付けました。営業・ご提案には、必要な場合のみご連絡します。";
         inquiryForm.hidden = true;
         if (successPanel) successPanel.hidden = false;
         successPanel?.scrollIntoView({ behavior: "smooth", block: "start" });
